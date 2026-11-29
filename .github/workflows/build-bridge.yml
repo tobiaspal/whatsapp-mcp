@@ -34,6 +34,10 @@ jobs:
           sha256sum whatsapp-bridge-linux-amd64 > SHA256SUMS.txt
           echo "whatsmeow=$(go list -m -f '{{.Version}}' go.mau.fi/whatsmeow)" >> "$GITHUB_OUTPUT"
 
+      - name: Test
+        working-directory: whatsapp-bridge
+        run: go test -race ./... # upstream's CI only builds and lints, so this is the only place the bridge tests run, against the whatsmeow being shipped
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
