@@ -2520,11 +2520,12 @@ func downloadMedia(client *whatsmeow.Client, messageStore *MessageStore, message
 	}
 
 	// Download the media using whatsmeow client
-	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Second)
-	defer cancel()
+	ctx := context.Background()
 	mediaData, err := downloadWithRefresh(ctx, downloader,
 		func(ctx context.Context, media *MediaDownloader) ([]byte, error) { return downloadMediaData(ctx, client, media) },
 		func(ctx context.Context) (string, error) {
+			ctx, cancel := context.WithTimeout(ctx, mediaRefreshTimeout)
+			defer cancel()
 			chat, parseErr := types.ParseJID(chatJID)
 			if parseErr != nil {
 				return "", parseErr
@@ -2556,6 +2557,15 @@ func downloadMedia(client *whatsmeow.Client, messageStore *MessageStore, message
 	fmt.Printf("Successfully downloaded %s media to %s (%d bytes)\n", mediaType, absPath, len(mediaData))
 	return true, mediaType, filename, absPath, nil
 }
+
+const restWriteTimeout = 60 * time.Second
+
+// mediaRefreshTimeout bounds only the wait for the phone's answer to a media
+// retry receipt and leaves a quarter of restWriteTimeout for the download
+// attempts around it, so /api/download can still answer before the server
+// drops the connection. The downloads have no deadline, so large media still
+// finishes and is cached even when the response comes too late.
+const mediaRefreshTimeout = restWriteTimeout * 3 / 4
 
 // downloadMediaData lets media persistence tests avoid a network request.
 var downloadMediaData = func(ctx context.Context, client *whatsmeow.Client, downloader *MediaDownloader) ([]byte, error) {
@@ -3035,7 +3045,7 @@ func startRESTServer(client *whatsmeow.Client, messageStore *MessageStore, port 
 	server := &http.Server{
 		Addr:         serverAddr,
 		ReadTimeout:  30 * time.Second,
-		WriteTimeout: 60 * time.Second, // Longer for media downloads
+		WriteTimeout: restWriteTimeout, // Longer for media downloads
 		IdleTimeout:  120 * time.Second,
 		Handler:      handler,
 	}

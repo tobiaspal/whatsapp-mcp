@@ -829,8 +829,8 @@ excluded from chat listings until a message or reaction is stored.
 
 When a stored attachment link returns HTTP 403, 404, or 410, the bridge asks
 your primary phone to refresh that attachment, saves the renewed download path,
-and retries once. Keep the phone online with WhatsApp available. The request
-has a 50-second total timeout; a phone that no longer has the attachment may
+and retries once. Keep the phone online with WhatsApp available. The phone
+has 45 seconds to answer; a phone that no longer has the attachment may
 report it unavailable. This recovery uses the existing linked-device session
 and does not send a chat message or require re-pairing.
 
