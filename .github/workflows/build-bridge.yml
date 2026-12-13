@@ -18,9 +18,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version: stable # whatsmeow@latest and upstream's go directive move past any pin, and setup-go sets GOTOOLCHAIN=local, so Go can't fetch a newer toolchain itself
 
@@ -39,7 +39,7 @@ jobs:
         run: go test -race ./... # upstream's workflows never test against the whatsmeow bumped here
 
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: bridge-build-${{ github.run_number }}
           name: bridge build ${{ github.run_number }} — whatsmeow ${{ steps.build.outputs.whatsmeow }}
